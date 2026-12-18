@@ -268,7 +268,14 @@
 
       wa.setAttribute('href', OFFICIAL_WA_URL);
       wa.setAttribute('data-service', item.cat);
-      copyBtn.onclick = () => copyText(`Olá Nadini! Vi no site o resultado "${item.title}" (${item.cat}) e gostaria de agendar.`);
+      copyBtn.textContent = 'Copiar nome do procedimento';
+      copyBtn.onclick = () => {
+        copyText(`Olá Nadini! Vi no site o resultado "${item.title}" (${item.cat}) e gostaria de agendar.`);
+        copyBtn.textContent = 'Procedimento copiado ✓';
+        window.setTimeout(() => {
+          copyBtn.textContent = 'Copiar nome do procedimento';
+        }, 2200);
+      };
     }
 
     function open(key, trigger) {
