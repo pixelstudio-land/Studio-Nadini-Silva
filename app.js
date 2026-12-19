@@ -50,7 +50,7 @@
       desc: 'Pigmentação uniforme e delicada que valoriza o tom de pele natural.'
     },
     {
-      src: 'assets/img/lips-03-revitalizacao.webp',
+      src: 'assets/img/lips-03-revitalizacao.webp?v=2',
       alt: 'Lábios revitalizados com técnica Microlabial delicada e efeito natural em Ubaíra-BA',
       cat: 'Microlabial',
       title: 'Revitalização sutil',
@@ -321,6 +321,203 @@
     });
   }
 
+  // Fundo animado e interativo (luz quente + poeira dourada ultraleve)
+  function initAmbientBackground() {
+    const canvas = document.getElementById('ambient-canvas');
+    const rootStyle = document.documentElement.style;
+    if (prefersReduced() || !canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = 0;
+    let paused = false;
+    let lastTime = 0;
+    let pointerActive = false;
+    let lastPointerTs = 0;
+
+    // Alvo do foco luminoso (segue mouse no desktop ou toque/deriva suave no mobile)
+    const spotTarget = { x: window.innerWidth * 0.72, y: window.innerHeight * 0.26 };
+    const spotCurr = { x: spotTarget.x, y: spotTarget.y };
+    const pointer = { x: -999, y: -999 };
+    const sparks = [];
+    let motes = [];
+    let scrollOffset = window.scrollY || 0;
+
+    const createMote = (randomY) => ({
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : height + 10 + Math.random() * 40,
+      r: 0.9 + Math.random() * 1.9,
+      vy: 9 + Math.random() * 15,
+      vxAmp: 6 + Math.random() * 10,
+      freq: 0.45 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.14 + Math.random() * 0.34,
+      twinkle: 0.9 + Math.random() * 1.5,
+      parallax: 0.04 + Math.random() * 0.12
+    });
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = width < 640 ? 22 : width < 1024 ? 30 : 40;
+      motes = Array.from({ length: count }, () => createMote(true));
+    };
+
+    const spawnSparks = (x, y) => {
+      if (sparks.length > 24) return;
+      for (let i = 0; i < 6; i += 1) {
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.55;
+        const speed = 18 + Math.random() * 34;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 8,
+          r: 1.2 + Math.random() * 1.8,
+          life: 1,
+          decay: 1.2 + Math.random() * 0.6
+        });
+      }
+    };
+
+    const onPointerMove = (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      spotTarget.x = e.clientX;
+      spotTarget.y = e.clientY;
+      pointerActive = true;
+      lastPointerTs = performance.now();
+    };
+
+    const onPointerDown = (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      spotTarget.x = e.clientX;
+      spotTarget.y = e.clientY;
+      pointerActive = true;
+      lastPointerTs = performance.now();
+      spawnSparks(e.clientX, e.clientY);
+    };
+
+    const onScroll = () => {
+      scrollOffset = window.scrollY || 0;
+    };
+
+    const onVisibility = () => {
+      paused = document.hidden;
+      if (!paused && !rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const tick = (now) => {
+      if (paused) {
+        rafId = 0;
+        return;
+      }
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - (lastTime || now)) / 1000));
+      lastTime = now;
+      const t = now * 0.001;
+
+      // Deriva automática suave quando o usuário não está movendo mouse/dedo (ótimo no mobile!)
+      if (!pointerActive || now - lastPointerTs > 3600) {
+        const scrollRatio = Math.min(1, scrollOffset / Math.max(1, document.documentElement.scrollHeight - height));
+        spotTarget.x = width * (0.5 + 0.28 * Math.sin(t * 0.34));
+        spotTarget.y = height * (0.28 + 0.34 * scrollRatio + 0.1 * Math.cos(t * 0.42));
+      }
+
+      spotCurr.x += (spotTarget.x - spotCurr.x) * Math.min(1, dt * 4.5);
+      spotCurr.y += (spotTarget.y - spotCurr.y) * Math.min(1, dt * 4.5);
+      rootStyle.setProperty('--spot-x', `${spotCurr.x.toFixed(1)}px`);
+      rootStyle.setProperty('--spot-y', `${spotCurr.y.toFixed(1)}px`);
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < motes.length; i += 1) {
+        const m = motes[i];
+        m.y -= m.vy * dt;
+        const swayX = Math.sin(t * m.freq + m.phase) * m.vxAmp * dt;
+        m.x += swayX;
+
+        if (m.y < -18) {
+          motes[i] = createMote(false);
+          continue;
+        }
+        if (m.x < -12) m.x = width + 10;
+        if (m.x > width + 12) m.x = -10;
+
+        // Parallax sutil vertical com a rolagem
+        const drawY = ((m.y - scrollOffset * m.parallax) % (height + 36) + (height + 36)) % (height + 36) - 18;
+        let drawX = m.x;
+
+        // Afastamento sutil quando o cursor/dedo passa perto
+        if (pointerActive && now - lastPointerTs < 2400) {
+          const dx = drawX - pointer.x;
+          const dy = drawY - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 1 && distSq < 11000) {
+            const dist = Math.sqrt(distSq);
+            const push = (1 - dist / 105) * 14;
+            drawX += (dx / dist) * push;
+          }
+        }
+
+        const pulse = 0.62 + 0.38 * Math.sin(t * m.twinkle + m.phase);
+        const alpha = m.alpha * pulse;
+
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(236, 204, 168, ${alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+
+      // Centelhas delicadas no toque / clique
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const s = sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= 0.96;
+        s.vy *= 0.96;
+        s.life -= s.decay * dt;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 221, 190, ${(s.life * 0.65).toFixed(3)})`;
+        ctx.fill();
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 160);
+    }, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+
+    resize();
+    lastTime = performance.now();
+    rafId = window.requestAnimationFrame(tick);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initTracking();
     initFilters();
@@ -328,5 +525,6 @@
     initReveal();
     initFloatingWa();
     initLightbox();
+    initAmbientBackground();
   });
 })();

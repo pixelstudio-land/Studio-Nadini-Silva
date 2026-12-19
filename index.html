@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Studio Nadini Silva | Sobrancelhas, Lábios e Epilação em Ubaíra-BA</title>
   <meta name="description" content="Brow Lamination, Nanopigmentação, Microlabial, Epilação e Cursos em Ubaíra-BA. Procedimentos personalizados com naturalidade e técnica no Studio Nadini Silva.">
-  <meta name="theme-color" content="#FAF7F2">
+  <meta name="theme-color" content="#37251B">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
@@ -15,14 +15,14 @@
   <meta property="og:url" content="https://pixelstudio-land.github.io/Studio-Nadini-Silva/">
   <meta property="og:title" content="Studio Nadini Silva | Sobrancelhas, Lábios e Epilação em Ubaíra-BA">
   <meta property="og:description" content="Realce a sua beleza com naturalidade e técnica: Brow Lamination, Nanopigmentação, Microlabial, Epilação e Cursos.">
-  <meta property="og:image" content="https://pixelstudio-land.github.io/Studio-Nadini-Silva/assets/img/og-cover.jpg">
+  <meta property="og:image" content="https://pixelstudio-land.github.io/Studio-Nadini-Silva/assets/img/og-cover.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Studio Nadini Silva — Sobrancelhas, lábios e epilação em Ubaíra-BA">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Studio Nadini Silva | Ubaíra-BA">
   <meta name="twitter:description" content="Brow Lamination, Nanopigmentação, Microlabial e Epilação com naturalidade em Ubaíra-BA.">
-  <meta name="twitter:image" content="https://pixelstudio-land.github.io/Studio-Nadini-Silva/assets/img/og-cover.jpg">
+  <meta name="twitter:image" content="https://pixelstudio-land.github.io/Studio-Nadini-Silva/assets/img/og-cover.jpg?v=2">
 
   <!-- Pré-carregamento da foto principal (LCP) -->
   <link rel="preload" as="image" href="assets/img/hero-nadini.webp" type="image/webp" fetchpriority="high">
@@ -51,10 +51,17 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--1"></span>
+    <span class="ambient-orb ambient-orb--2"></span>
+    <span class="ambient-orb ambient-orb--3"></span>
+    <span class="ambient-spotlight" id="ambient-spotlight"></span>
+  </div>
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
   <div class="paper-grain" aria-hidden="true"></div>
   <div class="scroll-line" aria-hidden="true">
     <span class="scroll-line__fill" id="scroll-line-fill"></span>
@@ -92,7 +99,7 @@
             <a
               id="cta-hero-wa"
               href="https://wa.me/message/7YS7SMMUCHPMP1"
-              class="btn btn-espresso"
+              class="btn btn-caramel"
               target="_blank"
               rel="noopener noreferrer"
               data-wa-track="hero"
@@ -367,7 +374,7 @@
           <article class="gallery-card reveal-item" data-category="micro" data-item-index="6">
             <button type="button" class="gallery-card__media" data-lightbox-open="6" aria-label="Ampliar revitalização labial natural">
               <img
-                src="assets/img/lips-03-revitalizacao.webp"
+                src="assets/img/lips-03-revitalizacao.webp?v=2"
                 alt="Lábios revitalizados com técnica Microlabial delicada e efeito natural em Ubaíra-BA"
                 width="800"
                 height="1000"
@@ -436,7 +443,7 @@
           </p>
           <a
             href="https://wa.me/message/7YS7SMMUCHPMP1"
-            class="btn btn-espresso"
+            class="btn btn-caramel"
             target="_blank"
             rel="noopener noreferrer"
             data-wa-track="epilacao_tab"
